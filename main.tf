@@ -1,3 +1,5 @@
+
+
 # Configura el proveedor de Google Cloud
 provider "google" {
   project = var.gcp_project_id
