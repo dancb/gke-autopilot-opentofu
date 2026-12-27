@@ -1,20 +1,15 @@
-# Usa una imagen base oficial de Node.js 22
 FROM node:22-alpine
 
-# Crea y define el directorio de trabajo dentro del contenedor
 WORKDIR /usr/src/app
 
-# Copia los archivos de dependencias
+# Dependencies first, so this layer is cached until the lock file changes.
 COPY package*.json ./
+RUN npm ci --omit=dev
 
-# Instala las dependencias de producción
-RUN npm install --only=production
+COPY index.js ./
 
-# Copia el resto del código fuente de la aplicación
-COPY . .
+# The base image ships with an unprivileged "node" user.
+USER node
 
-# Expone el puerto en el que corre la aplicación
 EXPOSE 8080
-
-# Comando para iniciar la aplicación
-CMD [ "node", "index.js" ]
+CMD ["node", "index.js"]

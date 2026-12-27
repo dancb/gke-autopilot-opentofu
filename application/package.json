@@ -1,13 +1,14 @@
 {
   "name": "welcome-app",
   "version": "1.0.0",
-  "description": "Aplicación simple de bienvenida para GKE",
+  "private": true,
+  "description": "Sample service that reports the Google Cloud region it runs in",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
   },
   "dependencies": {
-    "express": "^4.18.2",
-    "axios": "^1.7.2"
+    "axios": "^1.7.2",
+    "express": "^4.18.2"
   }
 }

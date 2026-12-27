@@ -1,20 +1,9 @@
-
-
-# Configura el proveedor de Google Cloud
-provider "google" {
-  project = var.gcp_project_id
-}
-
-# Data source para obtener información del proyecto actual
-data "google_project" "project" {
-  project_id = var.gcp_project_id
-}
-
-# --- RED Y FIREWALL ---
-
+# Custom-mode VPC with one subnet per region.
 resource "google_compute_network" "vpc" {
   name                    = "${var.project_name}-vpc"
   auto_create_subnetworks = false
+
+  depends_on = [google_project_service.compute]
 }
 
 resource "google_compute_subnetwork" "subnet" {
