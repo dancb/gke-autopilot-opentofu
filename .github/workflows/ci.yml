@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  infrastructure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: 1.10.5
+      - name: Format
+        run: tofu fmt -check -recursive
+      - name: Validate (no Google Cloud access)
+        run: |
+          tofu init -backend=false -input=false
+          tofu validate
+
+  application:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build -t welcome-app:ci application
+      - name: Start it with the same restrictions as in Kubernetes
+        run: |
+          docker run -d --name welcome-app --user 1000 --cap-drop ALL \
+            --security-opt no-new-privileges -p 8080:8080 welcome-app:ci
+          curl --fail --silent --retry 10 --retry-delay 1 --retry-all-errors localhost:8080/healthz
